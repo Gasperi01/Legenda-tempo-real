@@ -8,7 +8,7 @@ using UnityEngine.Networking;
 public class GoogleSpeechTest : MonoBehaviour
 {
     [Header("Google API")]
-    public string apiKey = "AIzaSyAwxIcQO7xKMHp3ipaOgJRzo_5F5GHSLnQ";
+    public string apiKey = "AIzaSyCxoaE3D8y9bdcCkmOCYARIZ9HO_sJBGe8";
 
     private void Start()
     {

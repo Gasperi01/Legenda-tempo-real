@@ -5,26 +5,50 @@ using UnityEngine.Networking;
 
 public class AudioManager : MonoBehaviour
 {
+    [Header("Google API")]
+    public string apiKey = "";                 // MUDOU: chave agora é preenchida no Inspector
+
+    [Header("Sensibilidade")]
+public float limiteVolume = 0.001f;   // menor = mais sensível
+
     AudioClip clip;
     string device;
-    int sampleWindow = 32000;
+    int sampleWindow = 16000;
     public LegendaController legenda;
-    public VoskManager voskManager;
+    //public VoskManager voskManager;
     float tempoSemSom = 0f;
     bool enviando = false;
     float tempoFalando = 0f;
+    float duracaoFala = 0f;   // quanto tempo a fala atual já dura
     
-    void Start()
+    void OnEnable()
+{
+    // reinicia o estado
+    enviando = false;
+    tempoFalando = 0f;
+    tempoSemSom = 0f;
+    duracaoFala = 0f;
+
+    if (Microphone.devices.Length > 0)
     {
-        if (Microphone.devices.Length > 0)
-        {
-            device = Microphone.devices[0];
-            clip = Microphone.Start(device, true, 10, 16000);
-            Debug.Log("Microfone iniciado: " + device);
-            Debug.Log("Canais do áudio: " + clip.channels); 
-        }
-        
+        device = Microphone.devices[0];
+        clip = Microphone.Start(device, true, 10, 16000);
+        Debug.Log("Microfone iniciado: " + device);
     }
+}
+
+void OnDisable()
+{
+    StopAllCoroutines();   // cancela envios em andamento
+    enviando = false;
+
+    if (!string.IsNullOrEmpty(device) && Microphone.IsRecording(device))
+        Microphone.End(device);
+
+    if (legenda != null)
+        legenda.AtualizarLegenda("", true);   // limpa a legenda da tela
+}
+    
 
     float[] GetLastSamples()
     {
@@ -35,14 +59,11 @@ public class AudioManager : MonoBehaviour
 
         int startPosition = micPosition - sampleWindow;
 
-        if (startPosition < 0)
-        {
-            startPosition = 0;
-        }
+        if (startPosition < 0) startPosition = 0;
+        
 
         float[] samples = new float[sampleWindow];
         clip.GetData(samples, startPosition);
-
         return samples;
     }
 
@@ -57,9 +78,7 @@ public class AudioManager : MonoBehaviour
 
         float total = 0;
         for (int i = 0; i < sampleWindow; i++)
-        {
             total += Mathf.Abs(waveData[i]);
-        }
 
         return total / sampleWindow;
     }
@@ -67,16 +86,15 @@ public class AudioManager : MonoBehaviour
     float[] ConvertToMono(float[] stereoSamples)
     {
         float[] mono = new float[stereoSamples.Length / 2];
-
         for (int i = 0; i < mono.Length; i++)
-        {
             mono[i] = (stereoSamples[i * 2] + stereoSamples[i * 2 + 1]) / 2f;
-        }
 
         return mono;
     }
-IEnumerator EnviarAudioGoogle()
+    IEnumerator EnviarAudioGoogle()
 {
+    // janela cresce com a fala: mínimo 0,5 s, máximo 5 s
+sampleWindow = Mathf.Clamp((int)((duracaoFala + 0.5f) * 16000), 8000, 16000 * 5);
     enviando = true;
 
     float[] samples = GetLastSamples();
@@ -94,18 +112,13 @@ IEnumerator EnviarAudioGoogle()
     short[] pcm = new short[samples.Length];
 
     for (int i = 0; i < samples.Length; i++)
-    {
         pcm[i] = (short)(samples[i] * short.MaxValue);
-    }
 
     byte[] bytes = new byte[pcm.Length * 2];
     System.Buffer.BlockCopy(pcm, 0, bytes, 0, bytes.Length);
 
     string base64Audio = System.Convert.ToBase64String(bytes);
 
-    Debug.Log("Áudio pronto para envio");
-
-    // aqui vamos encaixar o código GoogleSpeech que já funcionou
     string json = @"{
     ""config"": {
         ""encoding"": ""LINEAR16"",
@@ -117,7 +130,7 @@ IEnumerator EnviarAudioGoogle()
     }
 }";
 
-string url = "https://speech.googleapis.com/v1/speech:recognize?key= AIzaSyAwxIcQO7xKMHp3ipaOgJRzo_5F5GHSLnQ";
+string url = "https://speech.googleapis.com/v1/speech:recognize?key= AIzaSyCxoaE3D8y9bdcCkmOCYARIZ9HO_sJBGe8";
 
 
 UnityWebRequest request = new UnityWebRequest(url, "POST");
@@ -136,62 +149,53 @@ if (request.result != UnityWebRequest.Result.Success)
 }
 else
 {
-    string resposta = request.downloadHandler.text;
+    string resposta = request.downloadHandler.text;{
 
-int inicio = resposta.IndexOf("\"transcript\":");
+            if (resposta.Contains("\"transcript\""))
+            {
+                Debug.Log("Resposta do Google: " + resposta);
+                legenda.AtualizarLegenda(resposta, false);
+            }
+    }
+        }
 
-if (inicio >= 0)
-{
-    string texto = resposta.Substring(inicio);
-    //.Split('"')[3];
+        request.Dispose();   // MUDOU: libera a requisição (evita acumular memória)
+        enviando = false;
 
-    Debug.Log("Legenda limpa" + texto);
-    legenda.AtualizarLegenda(texto, false);
-}
-
-}
-  
-    enviando = false;
     
 }
-
-
-    //float tempo = 0f;
-    //float intervalo = 0.2f;
-
-        void Update()
-        {
-           
-           float volume = GetVolume();
-          // Debug.Log("Volume: " + volume);
-
-            //   voskManager.ProcessAudio(samples);
+    void Update()
+    {
+        float volume = GetVolume();
+        // Debug.Log("Volume: " + volume);
+        //   voskManager.ProcessAudio(samples);
             
-            if (volume > 0.005f)
-            {
+        if (volume > limiteVolume)
+        {
                
                 tempoFalando += Time.deltaTime;
+                duracaoFala += Time.deltaTime;  
                 tempoSemSom = 0f;
                 //Debug.Log("Falando - tempo: " + tempoFalando);
 
-                if (tempoFalando > 1f && !enviando)
+                if (tempoFalando > 0.5f && !enviando)
                 {
-                   Debug.Log("Detectou fala, enviando...");
+                  // Debug.Log("Detectou fala, enviando...");
                     StartCoroutine(EnviarAudioGoogle());
                     tempoFalando = 0f;
                 }
-            }
-            else
-            {
+        }
+        else
+        {
+            
             tempoSemSom += Time.deltaTime;
 
-            if (tempoSemSom > 1f)
-            {
-                tempoFalando = 0f;
-            }
-            }
+            if (tempoSemSom > 0.7f)
+            tempoFalando = 0f;
+             duracaoFala = 0f;   
+        }
 
-            }
+    }
             
 
 }

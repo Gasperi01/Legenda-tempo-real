@@ -1,32 +1,42 @@
+using System.Collections;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using TMPro;
-
-
 public class LegendaController : MonoBehaviour
 {
     //public TMP_Text textoUI;
-    public TextMeshProUGUI textoUI;
+    public TMP_Text legendaText;
+    public float tempoParaLimpar = 4f;
 
+    private Coroutine rotinaLimpar;
     void Start()
     {
         AtualizarLegenda("Sistema iniciado...", false);
     }
-    public void AtualizarLegenda(string texto, bool parcial)
+    public void AtualizarLegenda(string texto, bool limpar)
     {
-        
-        if (parcial)
-    {
-        textoUI.color = new Color(1f, 1f, 0f, 0.6f); // 🟡 partial
+        if(rotinaLimpar != null) StopCoroutine(rotinaLimpar);
+
+        if (limpar)
+        {
+            legendaText.text = "";
+            return;
+        }
+
+        legendaText.text = ExtrairTranscript(texto);
+        rotinaLimpar = StartCoroutine(LimparDepoisDeUmTempo());
     }
-    else
+    private string ExtrairTranscript(string texto)
     {
-        textoUI.color = Color.white; // ⚪ final
+    var m = Regex.Match(texto, "\"transcript\"\\s*:\\s*\"(.*?)\"");
+         return m.Success ? m.Groups[1].Value : texto;
+    }
+     private IEnumerator LimparDepoisDeUmTempo()
+    {
+        yield return new WaitForSeconds(tempoParaLimpar);
+        legendaText.text = "";
     }
 
-     textoUI.text = texto;
-   
-    }
-    
 }
    
 
