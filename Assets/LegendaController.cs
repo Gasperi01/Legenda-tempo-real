@@ -13,21 +13,19 @@ public class LegendaController : MonoBehaviour
     {
         AtualizarLegenda("Sistema iniciado...", false);
     }
-    public void AtualizarLegenda(string texto, bool limpar)
-    {
+    public void AtualizarLegenda(string texto, bool limpar){
         if(rotinaLimpar != null) StopCoroutine(rotinaLimpar);
 
-        if (limpar)
-        {
+        if (limpar){
             legendaText.text = "";
             return;
         }
-
         legendaText.text = ExtrairTranscript(texto);
         rotinaLimpar = StartCoroutine(LimparDepoisDeUmTempo());
     }
     private string ExtrairTranscript(string texto)
     {
+        // procura "transcript": "..." no JSON e captura só o texto entre as aspas
     var m = Regex.Match(texto, "\"transcript\"\\s*:\\s*\"(.*?)\"");
          return m.Success ? m.Groups[1].Value : texto;
     }

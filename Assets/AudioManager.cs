@@ -33,7 +33,6 @@ public float limiteVolume = 0.001f;   // menor = mais sensível
     {
         device = Microphone.devices[0];
         clip = Microphone.Start(device, true, 10, 16000);
-        Debug.Log("Microfone iniciado: " + device);
     }
 }
 

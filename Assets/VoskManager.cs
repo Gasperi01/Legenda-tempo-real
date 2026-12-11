@@ -19,17 +19,14 @@ public class VoskManager : MonoBehaviour
     public LegendaController legenda;    
     void Start()
     {
-        Debug.Log("Iniciando Vosk...");
 
     string modelPath = Path.Combine(Application.streamingAssetsPath, "vosk-model");
 
     model = new Model(modelPath);
 
-    //Debug.Log("Modelo carregado!");
 
     recognizer = new VoskRecognizer(model, 16000.0f);
 
-   // Debug.Log("Recognizer criado!");
     }
 
 
@@ -45,9 +42,7 @@ public class VoskManager : MonoBehaviour
         
         System.Threading.Tasks.Task.Run(() =>
         {
-            try
-            {
-        byte[] bytes = ConvertTo16Bit(samples);
+            try{ byte[] bytes = ConvertTo16Bit(samples);
 
         if (recognizer.AcceptWaveform(bytes, bytes.Length))
         {
@@ -56,8 +51,7 @@ public class VoskManager : MonoBehaviour
 
             if (!string.IsNullOrWhiteSpace(result) && result.Length > 2)
             {
-                
-                textoCompleto = LimitarLinha(result, 50);// 👈 substitui (não acumula)
+                textoCompleto = LimitarLinha(result, 50);
                 textoParcial = "";
                 temNovoTexto = true;
             }
@@ -77,10 +71,6 @@ public class VoskManager : MonoBehaviour
                     }
                 }
             }
-                catch (System.Exception e)
-                {
-                    Debug.LogError("Erro no Vosk: " + e.Message);
-                }
                 finally
                 {
                      processando = false; 
@@ -152,7 +142,6 @@ public class VoskManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        Debug.Log("Atualizando legenda: " + (textoCompleto + textoParcial));
         if (temNovoTexto && legenda != null)
     {
         string textoFinal = !string.IsNullOrWhiteSpace(textoParcial)
@@ -174,7 +163,7 @@ public class VoskManager : MonoBehaviour
 
         legenda.AtualizarLegenda(textoFinal, ehParcial);
         
-        tempoUltimaFala = Time.time; // 👈 marca o tempo
+        tempoUltimaFala = Time.time; 
 
         temNovoTexto = false;
     }
