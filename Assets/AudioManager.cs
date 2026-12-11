@@ -130,7 +130,7 @@ sampleWindow = Mathf.Clamp((int)((duracaoFala + 0.5f) * 16000), 8000, 16000 * 5)
     }
 }";
 
-string url = "https://speech.googleapis.com/v1/speech:recognize?key= AIzaSyCxoaE3D8y9bdcCkmOCYARIZ9HO_sJBGe8";
+string url = "https://speech.googleapis.com/v1/speech:recognize?key= ChaveAPI";
 
 
 UnityWebRequest request = new UnityWebRequest(url, "POST");
