@@ -1,4 +1,0 @@
-repository "ARlegenda/ARlegenda - Simulacao@4674164351673@cloud"
-  path "/"
-    br "/main"
-    co "/main"
