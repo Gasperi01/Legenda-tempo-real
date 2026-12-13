@@ -4,7 +4,10 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/copia projeto celular.unity
+    guid: 5011de5041a3fe44493ca685803f5695
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: f97da56c74189c14f84ffcff23d6aa76, type: 2}
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 37b5d17f4d14b1343a38a14d407270dc, type: 2}

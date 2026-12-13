@@ -2,6 +2,7 @@ using System.Collections;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using TMPro;
+
 public class LegendaController : MonoBehaviour
 {
     //public TMP_Text textoUI;
@@ -13,16 +14,28 @@ public class LegendaController : MonoBehaviour
     {
         AtualizarLegenda("Sistema iniciado...", false);
     }
-    public void AtualizarLegenda(string texto, bool limpar){
-        if(rotinaLimpar != null) StopCoroutine(rotinaLimpar);
+    public void AtualizarLegenda(string texto, bool limpar)
+{
+    if (rotinaLimpar != null) StopCoroutine(rotinaLimpar);
 
-        if (limpar){
-            legendaText.text = "";
-            return;
-        }
-        legendaText.text = ExtrairTranscript(texto);
-        rotinaLimpar = StartCoroutine(LimparDepoisDeUmTempo());
+    if (limpar)
+    {
+        legendaText.text = "";
+        return;
     }
+
+    string frase = ExtrairTranscript(texto);
+
+    int max = 130;
+    if (frase.Length > max)
+    {
+        int corte = frase.IndexOf(' ', frase.Length - max);
+        if (corte >= 0) frase = frase.Substring(corte + 1);
+    }
+
+    legendaText.text = frase;
+    rotinaLimpar = StartCoroutine(LimparDepoisDeUmTempo());
+}
     private string ExtrairTranscript(string texto)
     {
         // procura "transcript": "..." no JSON e captura só o texto entre as aspas

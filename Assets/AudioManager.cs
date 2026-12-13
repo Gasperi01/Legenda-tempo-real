@@ -100,7 +100,6 @@ sampleWindow = Mathf.Clamp((int)((duracaoFala + 0.5f) * 16000), 8000, 16000 * 5)
 
     if (samples == null)
     {
-        Debug.Log("Samples nulos, esperando mais áudio...");
         enviando = false;
         yield break;
     }
@@ -129,7 +128,7 @@ sampleWindow = Mathf.Clamp((int)((duracaoFala + 0.5f) * 16000), 8000, 16000 * 5)
     }
 }";
 
-string url = "https://speech.googleapis.com/v1/speech:recognize?key= ChaveAPI";
+string url = "https://speech.googleapis.com/v1/speech:recognize?key= ";
 
 
 UnityWebRequest request = new UnityWebRequest(url, "POST");
@@ -185,13 +184,16 @@ else
                 }
         }
         else
-        {
-            
+        {            
             tempoSemSom += Time.deltaTime;
 
-            if (tempoSemSom > 0.7f)
-            tempoFalando = 0f;
+            if (tempoSemSom > 0.5f)
+            {
+                 tempoFalando = 0f;
              duracaoFala = 0f;   
+                
+            }
+           
         }
 
     }

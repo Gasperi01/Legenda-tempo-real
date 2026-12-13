@@ -1,39 +1,77 @@
+using System.Collections;
+using Google.XR.Cardboard;
 using UnityEngine;
+using UnityEngine.XR.Management;
 
 public class ControleApp : MonoBehaviour
 {
-    public GameObject painel;   // fundo + título + botão Iniciar
+    public GameObject painel;
     public GameObject botaoParar;
     public AudioManager audioManager;
+    bool vrAtivo;
 
     void Start()
     {
-        if (painel == null) Debug.LogError("ControleApp: campo Painel Inicial está vazio");
-        if (botaoParar == null) Debug.LogError("ControleApp: campo Botao Parar está vazio");
-        if (audioManager == null) Debug.LogError("ControleApp: campo Audio Manager está vazio");
-
+        Screen.sleepTimeout = SleepTimeout.NeverSleep;
         MostrarMenu();
     }
 
     public void Iniciar()
     {
-        Debug.Log("Iniciar chamado");
-        if (painel != null) painel.SetActive(false);
-        if (botaoParar != null) botaoParar.SetActive(true);
-        if (audioManager != null) audioManager.enabled = true;
+        StartCoroutine(IniciarVR());
+    }
+
+    IEnumerator IniciarVR()
+    {
+        painel.SetActive(false);
+
+        if (!Application.isEditor)
+        {
+            var xr = XRGeneralSettings.Instance.Manager;
+            yield return xr.InitializeLoader();
+            if (xr.activeLoader == null)
+            {
+                Debug.LogError("Falha ao iniciar o VR");
+                MostrarMenu();
+                yield break;
+            }
+            xr.StartSubsystems();
+            vrAtivo = true;
+            if (!Api.HasDeviceParams()) Api.ScanDeviceParams();
+        }
+
+        audioManager.enabled = true;
+    }
+
+    void Update()
+    {
+        if (!vrAtivo) return;
+
+        if (Api.IsCloseButtonPressed) { Parar(); return; }
+        if (Api.IsGearButtonPressed) Api.ScanDeviceParams();
+        if (Api.HasNewDeviceParams()) Api.ReloadDeviceParams();
+        Api.UpdateScreenParams();
     }
 
     public void Parar()
     {
-        if (audioManager != null) audioManager.enabled = false;
+        if (vrAtivo)
+        {
+            var xr = XRGeneralSettings.Instance.Manager;
+            xr.StopSubsystems();
+            xr.DeinitializeLoader();
+            vrAtivo = false;
+            UnityEngine.Camera.main.ResetAspect();
+            UnityEngine.Camera.main.fieldOfView = 60f;
+        }
         MostrarMenu();
     }
 
     void MostrarMenu()
     {
-        if (painel != null) painel.SetActive(true);
+        painel.SetActive(true);
         if (botaoParar != null) botaoParar.SetActive(false);
-        if (audioManager != null) audioManager.enabled = false;
+        audioManager.enabled = false;
     }
 
     public void Sair()
