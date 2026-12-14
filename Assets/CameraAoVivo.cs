@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Android;
 
-public class Camera : MonoBehaviour
+public class CameraAoVivo : MonoBehaviour
 {
      public RawImage background;
     WebCamTexture webcam;
