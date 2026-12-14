@@ -23,7 +23,8 @@ Recordings/
 *.booproj
 *.apk
 *.aab
-SECRETS/
+/Assets/secrets/
+/Assets/secrets.meta
 .plastic/
 
 .DS_Store
