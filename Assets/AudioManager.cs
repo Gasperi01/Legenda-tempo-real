@@ -6,7 +6,7 @@ using UnityEngine.Networking;
 public class AudioManager : MonoBehaviour
 {
     [Header("Google API")]
-    public string apiKey = "";                 // MUDOU: chave agora é preenchida no Inspector
+    string apiKey;               
 
     [Header("Sensibilidade")]
 public float limiteVolume = 0.001f;   // menor = mais sensível
@@ -21,14 +21,10 @@ public float limiteVolume = 0.001f;   // menor = mais sensível
     float tempoFalando = 0f;
     float duracaoFala = 0f;   // quanto tempo a fala atual já dura
     
-    void OnEnable()
-{
-    if (string.IsNullOrWhiteSpace(apiKey))
-{
-    Debug.LogError("AudioManager: chave da API não configurada. Preencha o campo Api Key no Inspector.", this);
-    enabled = false;
-    return;
-}
+    void OnEnable(){
+    TextAsset arquivo = Resources.Load<TextAsset>("google_api_key");
+    apiKey = arquivo != null ? arquivo.text.Trim() : "";
+    
     // reinicia o estado
     enviando = false;
     tempoFalando = 0f;
@@ -134,7 +130,7 @@ sampleWindow = Mathf.Clamp((int)((duracaoFala + 0.5f) * 16000), 8000, 16000 * 5)
     }
 }";
 
-string url = "https://speech.googleapis.com/v1/speech:recognize?key= ";
+string url = "https://speech.googleapis.com/v1/speech:recognize?key=" + apiKey;
 
 
 UnityWebRequest request = new UnityWebRequest(url, "POST");
@@ -149,8 +145,7 @@ yield return request.SendWebRequest();
 
 if (request.result != UnityWebRequest.Result.Success)
 {
-    Debug.LogError(request.error);
-}
+Debug.LogError($"{request.error} | chave: {apiKey.Length} caracteres | {request.downloadHandler.text}", this);}
 else
 {
     string resposta = request.downloadHandler.text;{
