@@ -18,11 +18,13 @@ public class ControleApp : MonoBehaviour
 
     public void Iniciar()
     {
+        //sconde o painel, inicializa o plugin Cardboard (fora do editor) e liga o AudioManager.
         StartCoroutine(IniciarVR());
     }
 
     IEnumerator IniciarVR()
     {
+        // impede a tela de apagar, mostra o painel e mantém o áudio desligado.
         painel.SetActive(false);
 
         if (!Application.isEditor)
@@ -55,6 +57,7 @@ public class ControleApp : MonoBehaviour
 
     public void Parar()
     {
+        //encerra o VR, restaura a câmera e volta ao menu.
         if (vrAtivo)
         {
             var xr = XRGeneralSettings.Instance.Manager;
@@ -76,6 +79,7 @@ public class ControleApp : MonoBehaviour
 
     public void Sair()
     {
+        //fecha o app
         Application.Quit();
     }
 }

@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Mostra a imagem da webcam com um atraso ajustável, usando um buffer de frames.
-/// Coloque em um GameObject e arraste o RawImage que exibe a câmera para "display".
 /// </summary>
 public class DelayedWebcam : MonoBehaviour
 {

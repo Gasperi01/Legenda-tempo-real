@@ -23,6 +23,12 @@ public float limiteVolume = 0.001f;   // menor = mais sensível
     
     void OnEnable()
 {
+    if (string.IsNullOrWhiteSpace(apiKey))
+{
+    Debug.LogError("AudioManager: chave da API não configurada. Preencha o campo Api Key no Inspector.", this);
+    enabled = false;
+    return;
+}
     // reinicia o estado
     enviando = false;
     tempoFalando = 0f;

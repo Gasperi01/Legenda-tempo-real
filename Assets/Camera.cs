@@ -12,10 +12,10 @@ public class Camera : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        if (!Permission.HasUserAuthorizedPermission(Permission.Camera))
+    if (!Permission.HasUserAuthorizedPermission(Permission.Camera))
     Permission.RequestUserPermission(Permission.Camera);
 
-           webcam = new WebCamTexture();
+        webcam = new WebCamTexture();
         background.texture = webcam;
         webcam.Play();
         
