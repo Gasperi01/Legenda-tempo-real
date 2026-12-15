@@ -1,24 +1,41 @@
 using System.Collections;
 using Google.XR.Cardboard;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.XR.Management;
 
 public class ControleApp : MonoBehaviour
 {
     public GameObject painel;
     public GameObject botaoParar;
-    public AudioManager audioManager;
+   [Header("Reconhecimento")]
+    public AudioManager audioManager;   // Google (online)
+    public VoskManager voskManager;     // Vosk (offline)
+    public Toggle toggleGoogle;
+    public Toggle toggleVosk;
+
+    [Header("Vídeo")]
+    public DelayedWebcam webcam;
+    public Toggle toggleDelay;
+    public Toggle toggleAoVivo;
+
+    float atrasoConfigurado;   
     bool vrAtivo;
 
     void Start()
     {
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        atrasoConfigurado = webcam.delaySeconds;   // valor do Inspector
+
+        toggleGoogle.isOn = true;
+        toggleDelay.isOn = true;
+
         MostrarMenu();
     }
 
     public void Iniciar()
     {
-        //sconde o painel, inicializa o plugin Cardboard (fora do editor) e liga o AudioManager.
+        //esconde o painel, inicializa o plugin Cardboard (fora do editor) e liga o AudioManager.
         StartCoroutine(IniciarVR());
     }
 
@@ -26,6 +43,7 @@ public class ControleApp : MonoBehaviour
     {
         // impede a tela de apagar, mostra o painel e mantém o áudio desligado.
         painel.SetActive(false);
+         webcam.delaySeconds = toggleDelay.isOn ? atrasoConfigurado : 0f;
 
         if (!Application.isEditor)
         {
@@ -42,8 +60,9 @@ public class ControleApp : MonoBehaviour
             if (!Api.HasDeviceParams()) Api.ScanDeviceParams();
         }
 
-        audioManager.enabled = true;
-    }
+ // liga só o reconhecimento escolhido
+        if (toggleGoogle.isOn) audioManager.enabled = true;
+        else voskManager.enabled = true;    }
 
     void Update()
     {
@@ -75,6 +94,7 @@ public class ControleApp : MonoBehaviour
         painel.SetActive(true);
         if (botaoParar != null) botaoParar.SetActive(false);
         audioManager.enabled = false;
+        voskManager.enabled = false;
     }
 
     public void Sair()

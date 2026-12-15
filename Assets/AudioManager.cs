@@ -1,4 +1,3 @@
-
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -19,17 +18,27 @@ public float limiteVolume = 0.001f;   // menor = mais sensível
     float tempoSemSom = 0f;
     bool enviando = false;
     float tempoFalando = 0f;
-    float duracaoFala = 0f;   // quanto tempo a fala atual já dura
+    bool emFala;
+    float inicioFala;
+    bool envioFinalPendente;
     
     void OnEnable(){
     TextAsset arquivo = Resources.Load<TextAsset>("google_api_key");
     apiKey = arquivo != null ? arquivo.text.Trim() : "";
+
+    if (string.IsNullOrWhiteSpace(apiKey))
+    {
+        Debug.LogError("AudioManager: arquivo google_api_key não encontrado ou vazio.", this);
+        enabled = false;
+        return;
+    }
     
     // reinicia o estado
     enviando = false;
     tempoFalando = 0f;
     tempoSemSom = 0f;
-    duracaoFala = 0f;
+    emFala = false;
+    envioFinalPendente = false;
 
     if (Microphone.devices.Length > 0)
     {
@@ -52,22 +61,16 @@ void OnDisable()
     
 
     float[] GetLastSamples()
-    {
-        int micPosition = Microphone.GetPosition(device);
+{
+    int micPosition = Microphone.GetPosition(device);
+    if (micPosition <= 0 || clip == null) return null;
 
-        if (micPosition <= 0 || clip == null)
-            return null;
+    int inicio = (micPosition - sampleWindow + clip.samples) % clip.samples;
 
-        int startPosition = micPosition - sampleWindow;
-
-        if (startPosition < 0) startPosition = 0;
-        
-
-        float[] samples = new float[sampleWindow];
-        clip.GetData(samples, startPosition);
-        return samples;
-    }
-
+    float[] samples = new float[sampleWindow];
+    clip.GetData(samples, inicio);
+    return samples;
+}
     float GetVolume()
     {
         int sampleWindow = 4096;
@@ -92,11 +95,10 @@ void OnDisable()
 
         return mono;
     }
-    IEnumerator EnviarAudioGoogle()
-{
+    IEnumerator EnviarAudioGoogle(){
     // janela cresce com a fala: mínimo 0,5 s, máximo 5 s
-sampleWindow = Mathf.Clamp((int)((duracaoFala + 0.5f) * 16000), 8000, 16000 * 5);
-    enviando = true;
+    float segundos = Time.time - inicioFala + 0.5f;
+    sampleWindow = Mathf.Clamp((int)(segundos * 16000), 8000, 16000 * 5);    enviando = true;
 
     float[] samples = GetLastSamples();
 
@@ -164,40 +166,40 @@ else
     
 }
     void Update()
+{
+    float volume = GetVolume();
+
+    if (volume > limiteVolume)
     {
-        float volume = GetVolume();
-        // Debug.Log("Volume: " + volume);
-        //   voskManager.ProcessAudio(samples);
-            
-        if (volume > limiteVolume)
+        if (!emFala) { emFala = true; inicioFala = Time.time; }
+        envioFinalPendente = true;
+        tempoFalando += Time.deltaTime;
+        tempoSemSom = 0f;
+
+        if (tempoFalando > 0.5f && !enviando)
         {
-               
-                tempoFalando += Time.deltaTime;
-                duracaoFala += Time.deltaTime;  
-                tempoSemSom = 0f;
-                //Debug.Log("Falando - tempo: " + tempoFalando);
-
-                if (tempoFalando > 0.5f && !enviando)
-                {
-                  // Debug.Log("Detectou fala, enviando...");
-                    StartCoroutine(EnviarAudioGoogle());
-                    tempoFalando = 0f;
-                }
+            StartCoroutine(EnviarAudioGoogle());
+            tempoFalando = 0f;
         }
-        else
-        {            
-            tempoSemSom += Time.deltaTime;
-
-            if (tempoSemSom > 0.5f)
-            {
-                 tempoFalando = 0f;
-             duracaoFala = 0f;   
-                
-            }
-           
-        }
-
     }
+    else
+    {
+        tempoSemSom += Time.deltaTime;
+
+        // fim da fala: um último envio com a frase inteira
+        if (envioFinalPendente && tempoSemSom > 0.4f && !enviando)
+        {
+            StartCoroutine(EnviarAudioGoogle());
+            envioFinalPendente = false;
+        }
+
+        if (tempoSemSom > 0.5f && !envioFinalPendente)
+        {
+            tempoFalando = 0f;
+            emFala = false;
+        }
+    }
+}
             
 
 }
