@@ -9,7 +9,7 @@ public class ControleApp : MonoBehaviour
     public GameObject painel;
     public GameObject botaoParar;
    [Header("Reconhecimento")]
-    public AudioManager audioManager;   // Google (online)
+    public GoogleSpeechManager GoogleSpeechManager;   // Google (online)
     public VoskManager voskManager;     // Vosk (offline)
     public Toggle toggleGoogle;
     public Toggle toggleVosk;
@@ -61,7 +61,7 @@ public class ControleApp : MonoBehaviour
         }
 
  // liga só o reconhecimento escolhido
-        if (toggleGoogle.isOn) audioManager.enabled = true;
+        if (toggleGoogle.isOn) GoogleSpeechManager.enabled = true;
         else voskManager.enabled = true;    }
 
     void Update()
@@ -93,7 +93,7 @@ public class ControleApp : MonoBehaviour
     {
         painel.SetActive(true);
         if (botaoParar != null) botaoParar.SetActive(false);
-        audioManager.enabled = false;
+        GoogleSpeechManager.enabled = false;
         voskManager.enabled = false;
     }
 

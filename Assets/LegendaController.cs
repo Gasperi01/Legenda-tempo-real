@@ -26,7 +26,7 @@ public class LegendaController : MonoBehaviour
 
     string frase = ExtrairTranscript(texto);
 
-    int max = 90;
+    int max = 80;
     if (frase.Length > max)
     {
         int corte = frase.IndexOf(' ', frase.Length - max);
