@@ -10,6 +10,7 @@ public class LegendaController : MonoBehaviour
     public float tempoParaLimpar = 4f;
 
     private Coroutine rotinaLimpar;
+
     void Start()
     {
         AtualizarLegenda("Sistema iniciado...", false);
@@ -26,7 +27,7 @@ public class LegendaController : MonoBehaviour
 
     string frase = ExtrairTranscript(texto);
 
-    int max = 80;
+    int max = 90;
     if (frase.Length > max)
     {
         int corte = frase.IndexOf(' ', frase.Length - max);
@@ -38,7 +39,7 @@ public class LegendaController : MonoBehaviour
 }
     private string ExtrairTranscript(string texto)
     {
-        // procura "transcript": "..." no JSON e captura só o texto entre as aspas
+     // procura "transcript": "..." no JSON e captura só o texto entre as aspas
     var m = Regex.Match(texto, "\"transcript\"\\s*:\\s*\"(.*?)\"");
          return m.Success ? m.Groups[1].Value : texto;
     }

@@ -7,16 +7,23 @@ using UnityEngine;
 using UnityEngine.Networking;
 using Vosk;
 
+
 /// <summary>
 /// Reconhecimento de fala OFFLINE com o Vosk (alternativa ao GoogleSpeechManager).
-/// Fluxo: prepara o modelo -> abre o microfone -> lê o áudio aos poucos ->
-/// reconhece em outra thread -> manda o texto para o LegendaController.
+/// Fluxo: prepara o modelo -> abre o microfone -> lê o áudio aos poucos -> reconhece em outra thread -> manda o texto para o LegendaController.
 /// É ligado e desligado pelo ControleApp conforme a opção escolhida no menu.
 /// </summary>
 public class VoskManager : MonoBehaviour
 {
     // Onde a legenda é exibida (arraste no Inspector)
     public LegendaController legenda;
+
+    [Header("Microfone")]
+    public float ganho = 2f;   // 1 = sem mudança; maior = amplifica
+
+    [Header("Legenda")]
+    public float intervaloLegenda = 0.5f;   // tempo mínimo entre atualizações parciais
+    float ultimaAtualizacao;
 
     Model model;                 // modelo de linguagem e acústico do Vosk (pesado, carregado uma vez)
     VoskRecognizer recognizer;   // o "ouvinte" que recebe o áudio e devolve texto
@@ -25,6 +32,7 @@ public class VoskManager : MonoBehaviour
     int ultimaPosicao;           // até onde do clipe o áudio já foi enviado ao Vosk
     Task<string> tarefa;         // reconhecimento em andamento (null = livre)
     string ultimoTexto = "";     // evita atualizar a legenda com o mesmo texto
+    
 
     // Chamado sempre que o ControleApp liga este componente
     void OnEnable()
@@ -151,22 +159,27 @@ public class VoskManager : MonoBehaviour
         // Ignora texto vazio e repetido, para a legenda não piscar
         if (string.IsNullOrWhiteSpace(texto) || texto == ultimoTexto) return;
 
+        // resultado final aparece sempre; parcial respeita o intervalo
+        bool final = json.Contains("\"text\"");
+        if (!final && Time.time - ultimaAtualizacao < intervaloLegenda) return;
+
+        ultimaAtualizacao = Time.time;
         ultimoTexto = texto;
         legenda.AtualizarLegenda(texto, false);   // false = não limpar a legenda
     }
 
     // Converte amostras (float de -1 a 1) para PCM de 16 bits, o formato que o Vosk espera
-    static byte[] ParaPcm16(float[] amostras)
+    byte[] ParaPcm16(float[] amostras)
+{
+    byte[] bytes = new byte[amostras.Length * 2];
+    for (int i = 0; i < amostras.Length; i++)
     {
-        byte[] bytes = new byte[amostras.Length * 2];   // 2 bytes por amostra
-        for (int i = 0; i < amostras.Length; i++)
-        {
-            short v = (short)(Mathf.Clamp(amostras[i], -1f, 1f) * short.MaxValue);
-            bytes[i * 2] = (byte)(v & 0xff);            // byte menos significativo
-            bytes[i * 2 + 1] = (byte)((v >> 8) & 0xff); // byte mais significativo
-        }
-        return bytes;
+        short v = (short)(Mathf.Clamp(amostras[i] * ganho, -1f, 1f) * short.MaxValue);
+        bytes[i * 2] = (byte)(v & 0xff);
+        bytes[i * 2 + 1] = (byte)((v >> 8) & 0xff);
     }
+    return bytes;
+}
 
     // Chamado sempre que o ControleApp desliga este componente
     void OnDisable()

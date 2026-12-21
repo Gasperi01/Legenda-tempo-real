@@ -15,7 +15,7 @@ public class ControleApp : MonoBehaviour
     public Toggle toggleVosk;
 
     [Header("Vídeo")]
-    public DelayedWebcam webcam;
+    public CameraManager webcam;
     public Toggle toggleDelay;
     public Toggle toggleAoVivo;
 
@@ -43,7 +43,7 @@ public class ControleApp : MonoBehaviour
     {
         // impede a tela de apagar, mostra o painel e mantém o áudio desligado.
         painel.SetActive(false);
-         webcam.delaySeconds = toggleDelay.isOn ? atrasoConfigurado : 0f;
+        webcam.delaySeconds = toggleDelay.isOn ? atrasoConfigurado : 0f;
 
         if (!Application.isEditor)
         {
@@ -60,7 +60,7 @@ public class ControleApp : MonoBehaviour
             if (!Api.HasDeviceParams()) Api.ScanDeviceParams();
         }
 
- // liga só o reconhecimento escolhido
+    // liga só o reconhecimento escolhido
         if (toggleGoogle.isOn) GoogleSpeechManager.enabled = true;
         else voskManager.enabled = true;    }
 

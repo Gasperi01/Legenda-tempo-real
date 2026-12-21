@@ -4,8 +4,7 @@ using UnityEngine.Networking;
 
 /// <summary>
 /// Reconhecimento de fala ONLINE com o Google Speech-to-Text (alternativa ao VoskManager).
-/// Fluxo: abre o microfone -> detecta fala pelo volume -> envia trechos de áudio ao Google
-/// -> manda a resposta para o LegendaController.
+/// Fluxo: abre o microfone -> detecta fala pelo volume -> envia trechos de áudio ao Google -> manda a resposta para o LegendaController.
 /// É ligado e desligado pelo ControleApp conforme a opção escolhida no menu.
 /// </summary>
 public class GoogleSpeechManager : MonoBehaviour
@@ -20,7 +19,6 @@ public class GoogleSpeechManager : MonoBehaviour
     AudioClip clip;                // gravação circular do microfone (10 s)
     string device;                 // nome do microfone usado
     int sampleWindow = 16000;      // quantas amostras do final do clipe serão enviadas (muda a cada envio)
-
     float tempoSemSom = 0f;        // há quanto tempo está em silêncio
     float tempoFalando = 0f;       // tempo de fala acumulado desde o último envio parcial
     bool enviando = false;         // true enquanto um envio ao Google está em andamento
@@ -71,7 +69,7 @@ public class GoogleSpeechManager : MonoBehaviour
             legenda.AtualizarLegenda("", true);   // limpa a legenda da tela
     }
 
-    // Pega do clipe as últimas "sampleWindow" amostras (o trecho que será enviado)
+    // Pega do clipe das últimas amostras (o trecho que será enviado)
     float[] GetLastSamples()
     {
         int micPosition = Microphone.GetPosition(device);   // posição atual de gravação
